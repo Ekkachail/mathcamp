@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-walk แผนที่ผจญภัย</title>
+<meta name="description" content="ตารางเดินฐาน M-walk 12 กลุ่ม 6 ฐาน 6 รอบ — โรงเรียนพุทธชินราช">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --paper:#f4e4c1; --paper2:#e9d3a3; --card:#fbf2dc; --card2:#f6e7c4;
+  --ink:#3b2a1a; --ink2:#6b5236; --ink3:#9a8263;
+  --red:#b5442c; --gold:#d9a441; --gold2:#f3cf73; --teal:#1f6f78; --wood:#6e4527; --wood2:#8d5c35;
+  --line:#c9ad7a;
+  --r:16px;
+  --shadow:0 2px 0 rgba(110,69,39,.18),0 8px 22px rgba(59,42,26,.12);
+  --head:'Mitr','Sarabun',system-ui,sans-serif;
+}
+html{font-size:16px}
+body{
+  font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(255,255,255,.45),transparent 40%),
+    radial-gradient(circle at 85% 90%,rgba(160,110,50,.18),transparent 45%),
+    radial-gradient(ellipse at center,transparent 55%,rgba(110,69,39,.22)),
+    var(--paper);
+  background-attachment:fixed;
+}
+img{display:block}
+button{font-family:inherit;color:inherit}
+
+/* ===== Header ===== */
+.top{
+  background:linear-gradient(180deg,var(--wood2),var(--wood));
+  color:#fbeccc;border-bottom:4px solid #4b2e19;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);
+  position:sticky;top:0;z-index:20;
+}
+.top-in{max-width:1180px;margin:0 auto;padding:.7rem 16px .55rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.brand{display:flex;align-items:center;gap:.7rem;min-width:0;flex:1 1 280px}
+.compass{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:radial-gradient(circle,#fbeccc 0 55%,var(--gold) 56% 64%,#4b2e19 65%);display:flex;align-items:center;justify-content:center;font-size:1.35rem;box-shadow:0 0 0 2px #4b2e19}
+.compass span{animation:spin 9s ease-in-out infinite alternate;display:block}
+@keyframes spin{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.school{font-size:.74rem;font-weight:600;color:var(--gold2);letter-spacing:.02em}
+.brand h1{font-family:var(--head);font-weight:600;font-size:1.3rem;line-height:1.15;color:#fff6df;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.brand p{font-size:.74rem;opacity:.8}
+
+.roundctl{display:flex;align-items:center;gap:.35rem;background:rgba(0,0,0,.22);border-radius:40px;padding:.3rem .4rem .3rem .8rem}
+.roundctl .lbl{font-family:var(--head);font-size:.82rem;margin-right:.15rem}
+.seal{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;font-family:var(--head);font-weight:600;font-size:.95rem;background:#f6e7c4;color:var(--wood);transition:transform .15s}
+.seal:hover{transform:scale(1.08)}
+.seal.on{background:radial-gradient(circle at 35% 30%,#e0675a,var(--red) 60%,#7d2a1a);color:#fff;box-shadow:0 0 0 2px var(--gold2),0 3px 8px rgba(0,0,0,.35);transform:scale(1.12)}
+.arrow{width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:#fbeccc;font-size:1rem;cursor:pointer}
+.arrow:disabled{opacity:.3;cursor:default}
+
+.levelsw{display:flex;background:rgba(0,0,0,.25);border-radius:40px;padding:4px;gap:4px}
+.lvbtn{border:none;cursor:pointer;border-radius:40px;padding:.4rem .95rem;font-family:var(--head);font-size:.9rem;background:transparent;color:#f3dfb8;white-space:nowrap}
+.lvbtn.on{background:var(--lc);color:#fff;box-shadow:0 0 0 2px var(--gold2),0 3px 8px rgba(0,0,0,.35)}
+.lvtag{display:inline-block;background:var(--lc);color:#fff;font-family:var(--head);font-size:.78rem;padding:.1rem .6rem;border-radius:20px;vertical-align:middle}
+.tabs{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:none;cursor:pointer;padding:.55rem .9rem .6rem;border-radius:12px 12px 0 0;font-family:var(--head);font-size:.88rem;background:rgba(0,0,0,.2);color:#f3dfb8;white-space:nowrap}
+.tab.on{background:var(--paper);color:var(--wood)}
+
+.main{max-width:1180px;margin:0 auto;padding:1.1rem 16px 3rem}
+
+/* ===== Shared bits ===== */
+.h2{font-family:var(--head);font-weight:500;font-size:1.1rem;color:var(--wood);display:flex;align-items:center;gap:.5rem;margin:1.3rem 0 .7rem}
+.h2::after{content:"";flex:1;border-top:2px dashed var(--line)}
+.h2:first-child{margin-top:0}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+.tok{position:relative;display:inline-block;flex-shrink:0;width:var(--s,44px);height:var(--s,44px);border-radius:50%;background:#fff;border:3px solid var(--tc);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.tok img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.tok b{position:absolute;right:-6px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--tc);color:#fff;font-family:var(--head);font-weight:600;font-size:.78rem;line-height:22px;text-align:center;border:2px solid #fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+
+.pic{position:relative;border-radius:12px;overflow:hidden;background:var(--paper2);aspect-ratio:4/3;border:3px solid #fff;box-shadow:0 3px 10px rgba(59,42,26,.25)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:center}
+.loading{padding:4rem 1rem;text-align:center;font-family:var(--head);color:var(--ink2);font-size:1.1rem}
+.pic .ribbon{position:absolute;left:10px;top:10px;background:var(--pc);color:#fff;font-family:var(--head);font-size:.8rem;padding:.15rem .65rem;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pname{font-family:var(--head);font-weight:600;color:var(--pc)}
+
+/* ===== Group chooser ===== */
+.chooser{display:grid;grid-template-columns:repeat(12,1fr);gap:.4rem}
+.gbtn{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.55rem .2rem .45rem;border-radius:14px;border:2px solid transparent;background:var(--card2);cursor:pointer;font-family:var(--head);font-size:.82rem;color:var(--ink2);transition:all .15s}
+.gbtn:hover{background:#fff7e3}
+.gbtn.on{background:#fff7e3;border-color:var(--gold);color:var(--ink);box-shadow:0 0 0 3px rgba(217,164,65,.3)}
+.gbtn .tok{--s:40px}
+.gbtn{font-size:.78rem}
+
+/* ===== Group view ===== */
+.quest{display:grid;grid-template-columns:1fr;gap:.8rem;margin-top:1rem}
+.qcard{padding:1rem;display:flex;flex-direction:column;gap:.8rem}
+.qhead{display:flex;align-items:center;gap:.8rem}
+.qhead .tok{--s:62px}
+.kicker{font-size:.82rem;font-weight:600;color:var(--red);letter-spacing:.02em}
+.qtitle{font-family:var(--head);font-size:2rem;line-height:1.15}
+.qtitle small{display:block;font-family:'Sarabun',sans-serif;font-size:.95rem;color:var(--ink2);font-weight:500}
+.next{background:repeating-linear-gradient(-45deg,var(--card),var(--card) 12px,var(--card2) 12px,var(--card2) 24px)}
+.nextbig{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.35),var(--shadow)}
+.nextbig .pic{aspect-ratio:4/3;width:min(100%,max(300px,calc((100vh - 360px) * 4 / 3)));width:min(100%,max(300px,calc((100dvh - 360px) * 4 / 3)));margin-inline:auto;border-width:5px}
+.nextbig .pic .ribbon{font-size:1.1rem;padding:.3rem 1rem}
+.nowcard{display:flex;align-items:center;gap:.9rem;padding:.6rem .8rem;opacity:.92}
+.nowcard img{width:120px;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:2px solid #fff;flex-shrink:0}
+.nowname{font-family:var(--head);font-size:1.15rem;color:var(--pc);line-height:1.2}
+.nowsub{font-size:.8rem;color:var(--ink2)}
+.finish{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.4rem;padding:1.4rem 1rem;font-family:var(--head)}
+.finish .big{font-size:3rem}
+.finish .t{font-size:1.25rem;color:var(--red)}
+
+.trail{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;padding:1rem .8rem .9rem}
+.trail::before{content:"";position:absolute;left:8%;right:8%;top:calc(1rem + 38px);border-top:4px dashed var(--red);opacity:.45}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;cursor:pointer;border:none;background:none;padding:0}
+.stop .ring{width:76px;height:76px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 3px var(--pc),0 4px 10px rgba(0,0,0,.2);background:var(--paper2);transition:transform .2s}
+.stop .ring img{width:100%;height:100%;object-fit:cover}
+.stop .rl{font-size:.72rem;font-weight:700;color:var(--ink3)}
+.stop .nm{font-family:var(--head);font-size:.82rem;line-height:1.2;color:var(--ink2)}
+.stop .sn{font-size:.7rem;color:var(--ink3)}
+.stop.done .ring{filter:grayscale(.75) brightness(.95);opacity:.75}
+.stop.done .ring::after{content:""}
+.stop.done .stamp{position:absolute;top:44px;left:50%;margin-left:14px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:.9rem;line-height:28px;text-align:center;border:2px solid #fff;transform:rotate(-12deg)}
+.stop.now .ring{transform:scale(1.14);box-shadow:0 0 0 4px var(--red),0 0 0 9px rgba(181,68,44,.25),0 6px 14px rgba(0,0,0,.3)}
+.stop.now .rl{color:var(--red)}
+.stop.now .nm{color:var(--ink);font-weight:600}
+.stop.now::before{content:"📍";position:absolute;top:-22px;font-size:1.3rem;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+
+/* ===== Station view ===== */
+.stabs{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
+.sbtn{display:flex;flex-direction:row;align-items:center;gap:.45rem;padding:.3rem;border-radius:12px;border:2px solid transparent;background:var(--card2);cursor:pointer;text-align:left;transition:all .15s}
+.sbtn img{width:46px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;flex-shrink:0}
+.sbtn span{font-family:var(--head);font-size:.78rem;line-height:1.2;padding:0 .2rem .1rem}
+.sbtn.on{border-color:var(--pc);background:#fff7e3;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
+.here{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+.hcard{padding:.75rem;display:flex;flex-direction:column;gap:.55rem;border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.3),var(--shadow)}
+.hwho{display:flex;align-items:center;gap:.6rem;min-width:0}
+.hwho .tok{--s:50px}
+.hwho .gname{font-family:var(--head);font-size:1.05rem;line-height:1.1}
+.hcard .lead{font-size:.8rem;font-weight:700;color:var(--teal)}
+.hcard .pn{font-family:var(--head);font-weight:600;font-size:1.75rem;line-height:1.1;color:var(--pc)}
+.hcard .pn small{font-family:'Sarabun';font-weight:600;font-size:.9rem;color:var(--ink2)}
+.hcard .pic{aspect-ratio:4/3;width:min(100%,max(260px,calc((100vh - 410px) * 4 / 3)));width:min(100%,max(260px,calc((100dvh - 410px) * 4 / 3)));margin-inline:auto;border-width:5px}
+.hcard .pic .ribbon{font-size:1.05rem;padding:.3rem .9rem}
+.herebar{margin-top:.7rem}
+@media (orientation:portrait) and (min-width:600px){
+  .here{grid-template-columns:1fr}
+  .hcard .pic{width:min(100%,max(260px,calc((100vh - 640px) / 2 * 4 / 3)));width:min(100%,max(260px,calc((100dvh - 640px) / 2 * 4 / 3)))}
+}
+.arriving{display:flex;flex-wrap:wrap;gap:.8rem;padding:.8rem 1rem}
+.arr{display:flex;align-items:center;gap:.6rem;background:var(--card2);border-radius:40px;padding:.35rem .9rem .35rem .4rem}
+.arr .tok{--s:40px}
+.arr span{font-size:.85rem;color:var(--ink2)}
+.arr strong{font-family:var(--head);font-weight:500;color:var(--ink)}
+
+/* ===== Move board ===== */
+.mtitle{text-align:center;margin-bottom:1rem}
+.mtitle .k{font-family:var(--head);color:var(--red);font-size:.95rem}
+.mtitle h2{font-family:var(--head);font-weight:600;font-size:1.9rem;color:var(--wood)}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.mcard{padding:.7rem;display:flex;flex-direction:column;gap:.5rem;animation:pop .45s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.mtop{display:flex;align-items:center;gap:.55rem}
+.mtop .tok{--s:46px}
+.mtop .gn{font-family:var(--head);font-size:1.1rem}
+.mtop .from{font-size:.72rem;color:var(--ink3);line-height:1.2}
+.mcard .pic{aspect-ratio:4/3}
+.mcard .to{font-family:var(--head);font-size:1.05rem;line-height:1.2;color:var(--pc);display:flex;align-items:baseline;gap:.35rem;flex-wrap:wrap}
+.mcard .to small{font-family:'Sarabun';font-size:.78rem;color:var(--ink2)}
+
+/* ===== Table view ===== */
+.check{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600;padding:.35rem .9rem;border-radius:20px;margin-bottom:.8rem}
+.check.ok{background:#dcefd9;color:#2d6b35;border:1.5px solid #9cc89a}
+.check.bad{background:#f8d9d2;color:var(--red);border:1.5px solid #e2a092}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem}
+.btn{border:2px solid var(--wood);background:var(--card);color:var(--wood);border-radius:20px;padding:.35rem 1rem;font-family:var(--head);font-size:.85rem;cursor:pointer}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{padding:.45rem .4rem;border-bottom:1px dashed var(--line);text-align:center;vertical-align:middle}
+th{font-family:var(--head);font-weight:500;font-size:.85rem;color:var(--wood);background:var(--card2)}
+tr:last-child td{border-bottom:none}
+td.l,th.l{text-align:left;padding-left:.9rem;white-space:nowrap}
+.cellp{display:flex;align-items:center;gap:.4rem;justify-content:center}
+.cellp img{width:34px;height:22px;object-fit:cover;border-radius:4px}
+.cellp div{text-align:left;line-height:1.15}
+.cellp b{font-size:.8rem;color:var(--pc)}
+.cellp i{display:block;font-style:normal;font-size:.68rem;color:var(--ink3)}
+.gcell{display:flex;align-items:center;gap:.55rem;font-family:var(--head)}
+.gcell .tok{--s:32px}
+.gcell .tok b{display:none}
+.pairs{font-family:var(--head);font-size:.9rem;white-space:nowrap}
+.note{font-size:.78rem;color:var(--ink3);padding:.6rem .9rem;border-top:1px dashed var(--line)}
+.legendp{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;padding:.8rem}
+.legendp .lp{display:flex;flex-direction:column;gap:.3rem;font-family:var(--head);font-size:.8rem;text-align:center;color:var(--pc)}
+.legendp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+
+.foot{text-align:center;font-size:.75rem;color:var(--ink3);margin-top:2rem}
+.kbd{font-size:.72rem;color:var(--ink3);text-align:right;margin-top:.5rem}
+
+/* ===== Responsive ===== */
+@media (max-width:900px){
+  .chooser{grid-template-columns:repeat(6,1fr)}
+  .stabs{grid-template-columns:repeat(3,1fr)}
+  .mgrid{grid-template-columns:repeat(3,1fr)}
+  .quest{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .chooser{grid-template-columns:repeat(6,1fr)}
+  .stabs{grid-template-columns:repeat(3,1fr)}
+  .here{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:repeat(2,1fr)}
+  .legendp{grid-template-columns:repeat(3,1fr)}
+  .trail{grid-template-columns:1fr;gap:.9rem;padding:1rem}
+  .trail::before{left:calc(1rem + 30px);right:auto;top:1.2rem;bottom:1.2rem;border-top:none;border-left:4px dashed var(--red)}
+  .stop{flex-direction:row;text-align:left;gap:.8rem}
+  .stop .ring{width:64px;height:64px}
+  .stop.now::before{left:-6px;top:-10px}
+  .stop.done .stamp{top:38px;left:44px;margin-left:0}
+  .qtitle{font-size:1.5rem}
+  .hcard .pn{font-size:1.6rem}
+  .nowcard img{width:90px}
+  .brand h1{font-size:1.1rem}
+}
+@media (max-width:420px){
+  .roundctl .lbl{display:none}
+  .seal{width:30px;height:30px;font-size:.85rem}
+  .mgrid{grid-template-columns:1fr}
+}
+@media print{
+  .top{position:static;box-shadow:none}
+  .tabs,.roundctl,.tools .btn,.kbd{display:none}
+  body{background:#fff}
+  .panel{box-shadow:none;break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="compass"><span>🧭</span></div>
+      <div>
+        <div class="school">🏫 โรงเรียนพุทธชินราช</div>
+        <h1>M-walk · แผนที่ผจญภัย</h1>
+        <p>12 กลุ่ม · 6 ฐาน · 6 รอบ — ทุกกลุ่มเข้าครบทุกฐาน ไม่ซ้ำ</p>
+      </div>
+    </div>
+    <div class="levelsw" id="levelsw"></div>
+    <div class="roundctl" id="roundctl"></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-view="group">🧭 เส้นทางกลุ่ม</button>
+    <button class="tab" data-view="station">🏕 หน้าฐาน</button>
+    <button class="tab" data-view="move">📣 ประกาศย้ายฐาน</button>
+    <button class="tab" data-view="table">📜 ตารางรวม</button>
+  </nav>
+</header>
+
+<main class="main" id="main"></main>
+
+<script src="stations.js"></script>
+<script>
+/* =====================================================================
+   ชื่อฐานแก้ที่ไฟล์ stations.js (ไฟล์เดียว) — ไม่ต้องแก้ไฟล์นี้
+   รูปฐาน: assets/places/<lower|upper>/stationN.jpg (หรือ .jpeg/.png)
+           ถ้าไม่มีรูปถ่าย จะใช้ภาพวาด stationN.svg แทนอัตโนมัติ
+   ===================================================================== */
+const DEFAULT_NAMES = {
+  lower: ['ป่ามหัศจรรย์','ภูเขาไฟมังกร','ถ้ำคริสตัล','ทะเลสาบเงา','ปราสาทโบราณ','เกาะมหาสมบัติ'],
+  upper: ['ดาวอังคาร','สถานีอวกาศ','หลุมดำเนบิวลา','ฐานบนดวงจันทร์','วงแหวนดาวเสาร์','ดาวน้ำแข็ง'],
+};
+const PLACE_COLORS = {
+  lower: ['#2f7a45','#c2451e','#6b3fa0','#1d6a99','#8a3550','#a8730f'],
+  upper: ['#b5442c','#2b5fa8','#7a3fc0','#5a6170','#a8730f','#1f7f99'],
+};
+const PHOTO_EXTS = ['jpg','jpeg','JPG','JPEG','png'];
+function buildPlaces(lv){
+  const names = (window.STATION_NAMES && window.STATION_NAMES[lv]) || [];
+  return PLACE_COLORS[lv].map((color, i) => ({
+    name: String(names[i] || DEFAULT_NAMES[lv][i] || ('ฐาน ' + (i+1))).trim(),
+    img: 'assets/places/' + lv + '/station' + (i+1) + '.svg',   // ค่าเริ่มต้น = ภาพวาด
+    color,
+  }));
+}
+/* 2 ระดับชั้น ใช้ตารางเดินฐาน (SCHEDULE) ชุดเดียวกัน ต่างกันแค่รูป/ชื่อสถานที่ประจำฐาน */
+const LEVELS = {
+  lower: { label: 'มัธยมต้น',  short: 'ม.ต้น',  color: '#2f7a45', places: buildPlaces('lower') },
+  upper: { label: 'มัธยมปลาย', short: 'ม.ปลาย', color: '#2c3f8f', places: buildPlaces('upper') },
+};
+/* หารูปถ่ายที่อัปโหลดไว้ (ลองนามสกุลทีละแบบ) — เจอแล้วใช้แทนภาพวาด */
+function probe(url){
+  return new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = url; });
+}
+const photoCheck = {};
+function findPhotos(lv){
+  if (!photoCheck[lv]) photoCheck[lv] = Promise.all(LEVELS[lv].places.map(async (p, i) => {
+    for (const ext of PHOTO_EXTS){
+      const url = 'assets/places/' + lv + '/station' + (i+1) + '.' + ext;
+      if (await probe(url)){ p.img = url; p.photo = true; return; }
+    }
+  }));
+  return photoCheck[lv];
+}
+const START_PLACE = 'จุดรวมพล';
+
+/* SCHEDULE[รอบ][ฐาน] = [กลุ่ม, กลุ่ม]
+   ออกแบบให้: ทุกกลุ่มเข้าครบ 6 ฐานไม่ซ้ำ · ทุกรอบทุกกลุ่มมีฐานลง · 36 คู่ไม่ซ้ำกันเลย
+   (ถ้าแก้ตารางนี้ ป้ายตรวจในแท็บ "ตารางรวม" ต้องยังเป็นสีเขียว) */
+const SCHEDULE = [
+  [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12]],
+  [[10,11],[2,5],[7,12],[3,6],[1,8],[4,9]],
+  [[4,8],[6,9],[3,10],[5,11],[2,12],[1,7]],
+  [[5,9],[7,10],[2,11],[1,12],[4,6],[3,8]],
+  [[3,12],[1,11],[8,9],[4,10],[5,7],[2,6]],
+  [[6,7],[8,12],[1,4],[2,9],[3,11],[5,10]],
+];
+
+/* สีกลุ่ม = ชุดเดียวกับเกมบันไดงู (PIECE_COLORS) · ไอคอนกลุ่ม N = groupN.png ตายตัว */
+const COLORS = ['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22','#1abc9c','#e84393','#00cec9','#fd79a8','#6c5ce7','#a3cb38'];
+
+const ROUNDS = SCHEDULE.length, NS = SCHEDULE[0].length, NG = 12;
+const GROUPS = Array.from({ length: NG }, (_, i) => i + 1);
+const stationOf = {}, mateOf = {};
+GROUPS.forEach(g => { stationOf[g] = []; mateOf[g] = []; });
+SCHEDULE.forEach((rnd, r) => rnd.forEach((p, s) => {
+  stationOf[p[0]][r] = s; mateOf[p[0]][r] = p[1];
+  stationOf[p[1]][r] = s; mateOf[p[1]][r] = p[0];
+}));
+
+function validate(){
+  const errs = [], seen = new Set();
+  SCHEDULE.forEach((rnd, r) => {
+    if (new Set(rnd.flat()).size !== NG) errs.push('รอบ ' + (r+1) + ' มีกลุ่มซ้ำ/ขาด');
+    rnd.forEach(p => {
+      const k = Math.min(...p) + '-' + Math.max(...p);
+      if (seen.has(k)) errs.push('กลุ่ม ' + k + ' เจอกันซ้ำ');
+      seen.add(k);
+    });
+  });
+  GROUPS.forEach(g => { if (new Set(stationOf[g]).size !== NS) errs.push('กลุ่ม ' + g + ' เข้าฐานซ้ำ'); });
+  return errs;
+}
+
+/* ---------- state (จำไว้ใน URL hash เช่น #view=station&s=3&r=2) ---------- */
+const st = { lv: 'lower', view: 'group', r: 1, g: 1, s: 1 };
+(function readHash(){
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (LEVELS[q.get('lv')]) st.lv = q.get('lv');
+  if (['group','station','move','table'].includes(q.get('view'))) st.view = q.get('view');
+  const clamp = (v, lo, hi, d) => { v = parseInt(v, 10); return v >= lo && v <= hi ? v : d; };
+  st.r = clamp(q.get('r'), 1, ROUNDS, 1);
+  st.g = clamp(q.get('g'), 1, NG, 1);
+  st.s = clamp(q.get('s'), 1, NS, 1);
+})();
+function writeHash(){
+  const h = '#lv=' + st.lv + '&view=' + st.view + '&r=' + st.r + (st.view === 'group' ? '&g=' + st.g : st.view === 'station' ? '&s=' + st.s : '');
+  try { history.replaceState(null, '', h); } catch (e) { location.hash = h; }
+}
+
+/* ---------- helpers ---------- */
+const col = g => COLORS[g - 1];
+const icon = g => 'assets/groups/group' + g + '.png';
+const LV = () => LEVELS[st.lv];
+const PLACES_ = () => LV().places;
+const P = s => PLACES_()[s];
+const sOf = (g, r) => stationOf[g][r - 1];           // r = 1..6 → ดัชนีฐาน 0..5
+function tok(g, size){
+  return '<span class="tok" style="--tc:' + col(g) + (size ? ';--s:' + size + 'px' : '') + '"><img src="' + icon(g) + '" alt="กลุ่ม ' + g + '" onerror="this.style.visibility=\'hidden\'"><b>' + g + '</b></span>';
+}
+function pic(s, ribbon){
+  return '<div class="pic" style="--pc:' + P(s).color + '"><img src="' + P(s).img + '" alt="' + P(s).name + '">'
+    + (ribbon ? '<span class="ribbon">ฐาน ' + (s+1) + '</span>' : '') + '</div>';
+}
+const pstyle = s => 'style="--pc:' + P(s).color + '"';
+
+/* ---------- header controls ---------- */
+function renderChrome(){
+  document.getElementById('levelsw').innerHTML = Object.entries(LEVELS).map(([k, L]) =>
+    '<button class="lvbtn' + (k === st.lv ? ' on' : '') + '" data-level="' + k + '" style="--lc:' + L.color + '">🎓 ' + L.label + '</button>').join('');
+  document.body.style.setProperty('--lc', LV().color);
+  document.title = 'M-walk ' + LV().short + ' · แผนที่ผจญภัย';
+  let h ='<span class="lbl">รอบ</span><button class="arrow" data-step="-1" ' + (st.r === 1 ? 'disabled' : '') + ' aria-label="รอบก่อนหน้า">◀</button>';
+  for (let r = 1; r <= ROUNDS; r++) h += '<button class="seal' + (r === st.r ? ' on' : '') + '" data-round="' + r + '">' + r + '</button>';
+  h += '<button class="arrow" data-step="1" ' + (st.r === ROUNDS ? 'disabled' : '') + ' aria-label="รอบถัดไป">▶</button>';
+  document.getElementById('roundctl').innerHTML = h;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === st.view));
+}
+
+/* ---------- 🧭 มุมมองกลุ่ม ---------- */
+function viewGroup(){
+  const g = st.g, r = st.r, s = sOf(g, r);
+  let h = '<div class="chooser">';
+  GROUPS.forEach(x => h += '<button class="gbtn' + (x === g ? ' on' : '') + '" data-group="' + x + '">' + tok(x) + 'กลุ่ม ' + x + '</button>');
+  h += '</div>';
+
+  /* ฐานปัจจุบัน = การ์ดเล็ก · ฐานต่อไป = ภาพใหญ่ (พี่ประจำฐานใช้ภาพนี้ชี้ทางให้น้อง) */
+  h += '<div class="quest">';
+  if (r < ROUNDS){
+    const n = sOf(g, r + 1);
+    h += '<div class="panel qcard next nextbig"><div class="qhead">' + tok(g) + '<div><div class="kicker">👣 กลุ่ม ' + g + ' · จบรอบ ' + r + ' แล้วไปต่อที่</div>'
+      + '<div class="qtitle"><span class="pname" ' + pstyle(n) + '>' + P(n).name + '</span><small>ฐาน ' + (n+1) + ' · รอบที่ ' + (r+1) + '</small></div></div></div>'
+      + pic(n, true) + '</div>';
+  } else {
+    h += '<div class="panel next nextbig"><div class="finish"><div class="big">🏆</div><div class="t">ฐานสุดท้ายแล้ว!</div>'
+      + '<div>จบรอบนี้ กลุ่ม ' + g + ' ผจญภัยครบทั้ง ' + NS + ' ฐาน<br>กลับไปที่' + START_PLACE + '</div></div></div>';
+  }
+  h += '<div class="panel nowcard" ' + pstyle(s) + '><img src="' + P(s).img + '" alt=""><div><div class="kicker">📍 ตอนนี้ (รอบ ' + r + ' จาก ' + ROUNDS + ')</div>'
+    + '<div class="nowname">' + P(s).name + '</div><div class="nowsub">ฐาน ' + (s+1) + ' · ' + LV().short + '</div></div></div>';
+  h += '</div>';
+
+  h += '<div class="h2">🗺 เส้นทางการผจญภัยของกลุ่ม ' + g + '</div><div class="panel trail">';
+  for (let k = 1; k <= ROUNDS; k++){
+    const x = sOf(g, k), cls = k < r ? 'done' : k === r ? 'now' : '';
+    h += '<button class="stop ' + cls + '" data-round="' + k + '" ' + pstyle(x) + '>'
+      + '<div class="ring"><img src="' + P(x).img + '" alt=""></div>' + (k < r ? '<span class="stamp">✔</span>' : '')
+      + '<div><div class="rl">รอบ ' + k + '</div><div class="nm">' + P(x).name + '</div><div class="sn">ฐาน ' + (x+1) + '</div></div></button>';
+  }
+  h += '</div><div class="kbd">กด ◀ ▶ (หรือรีโมตนำเสนอ) เพื่อเปลี่ยนรอบ · คลิกจุดบนเส้นทางเพื่อดูรอบนั้น</div>';
+  return h;
+}
+
+/* ---------- 🏕 หน้าฐาน: กลุ่มที่อยู่ที่นี่ต้องไปที่ไหนต่อ ---------- */
+function viewStation(){
+  const s = st.s - 1, r = st.r, pair = SCHEDULE[r - 1][s];
+  let h = '<div class="stabs">';
+  PLACES_().forEach((p, i) => h += '<button class="sbtn' + (i === s ? ' on' : '') + '" data-station="' + (i+1) + '" ' + pstyle(i) + '><img src="' + p.img + '" alt=""><span>ฐาน ' + (i+1) + '<br>' + p.name + '</span></button>');
+  h += '</div>';
+
+  h += '<div class="panel nowcard herebar" ' + pstyle(s) + '><img src="' + P(s).img + '" alt=""><div><div class="kicker">📍 ฐานนี้ · รอบที่ ' + r + ' <span class="lvtag">' + LV().label + '</span></div>'
+    + '<div class="nowname">ฐาน ' + (s+1) + ' · ' + P(s).name + '</div><div class="nowsub">จบภารกิจแล้ว ชูภาพด้านล่างให้แต่ละกลุ่มดูว่าต้องไปที่ไหนต่อ</div></div></div>';
+
+  h += '<div class="here">';
+  pair.forEach(g => {
+    h += '<div class="panel hcard">';
+    if (r < ROUNDS){
+      const n = sOf(g, r + 1);
+      h += '<div class="hwho">' + tok(g) + '<div><div class="gname" style="color:' + col(g) + '">กลุ่ม ' + g + ' <span class="lead">👣 ไปต่อรอบ ' + (r+1) + ' ที่</span></div>'
+        + '<div class="pn" ' + pstyle(n) + '>' + P(n).name + ' <small>ฐาน ' + (n+1) + '</small></div></div></div>' + pic(n, true);
+    } else {
+      h += '<div class="hwho">' + tok(g) + '<div class="gname" style="color:' + col(g) + '">กลุ่ม ' + g + '</div></div><div class="finish"><div class="big">🏆</div><div class="t">ภารกิจครบทุกฐาน!</div><div>กลับ' + START_PLACE + '</div></div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  if (r < ROUNDS){
+    h += '<div class="h2">🧳 กลุ่มที่จะมาถึงฐานนี้ในรอบ ' + (r+1) + '</div><div class="panel arriving">';
+    SCHEDULE[r][s].forEach(g => {
+      const from = sOf(g, r);
+      h += '<div class="arr">' + tok(g) + '<span><strong>กลุ่ม ' + g + '</strong> มาจาก ' + P(from).name + '</span></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="kbd">เปิดหน้านี้ค้างไว้ที่ฐานได้ · ลิงก์ของฐานนี้จำฐานและรอบไว้ในที่อยู่เว็บ</div>';
+  return h;
+}
+
+/* ---------- 📣 ประกาศย้ายฐาน: ทุกกลุ่มในรอบนี้ไปที่ไหน ---------- */
+function viewMove(){
+  const r = st.r;
+  let h = '<div class="mtitle"><div class="k">' + (r === 1 ? 'เริ่มการผจญภัย!' : 'ได้เวลาย้ายฐาน!') + '</div>'
+    + '<h2>รอบที่ ' + r + ' — ทุกกลุ่มออกเดินทาง</h2></div><div class="mgrid">';
+  GROUPS.forEach((g, i) => {
+    const s = sOf(g, r), from = r > 1 ? P(sOf(g, r - 1)).name : START_PLACE;
+    h += '<div class="panel mcard" style="animation-delay:' + (i * 40) + 'ms;--pc:' + P(s).color + '">'
+      + '<div class="mtop">' + tok(g) + '<div><div class="gn" style="color:' + col(g) + '">กลุ่ม ' + g + '</div><div class="from">จาก ' + from + '</div></div></div>'
+      + pic(s, true) + '<div class="to">➜ ' + P(s).name + '</div></div>';
+  });
+  h += '</div><div class="kbd">เหมาะสำหรับฉายขึ้นจอตอนเปลี่ยนรอบ · กด ▶ เพื่อไปรอบถัดไป</div>';
+  return h;
+}
+
+/* ---------- 📜 ตารางรวม (สำหรับครู/กรรมการ พิมพ์แจกได้) ---------- */
+function viewTable(){
+  const errs = validate();
+  let h = '<div class="tools">' + (errs.length
+      ? '<span class="check bad">⚠️ ' + errs.join(' · ') + '</span>'
+      : '<span class="check ok">✔ ตรวจแล้ว: ทุกกลุ่มเข้าครบ ' + NS + ' ฐานไม่ซ้ำ · ' + (ROUNDS * NS) + ' คู่ไม่ซ้ำกันเลย</span>')
+    + '<button class="btn" data-print="1">🖨 พิมพ์ตาราง</button></div>';
+
+  h += '<div class="h2">สถานที่ทั้ง ' + NS + ' ฐาน</div><div class="panel legendp">';
+  PLACES_().forEach((p, i) => h += '<div class="lp" ' + pstyle(i) + '><img src="' + p.img + '" alt="">ฐาน ' + (i+1) + ' · ' + p.name + '</div>');
+  h += '</div>';
+
+  h += '<div class="h2">เส้นทางของทุกกลุ่ม</div><div class="panel tscroll"><table><thead><tr><th class="l">กลุ่ม</th>';
+  for (let r = 1; r <= ROUNDS; r++) h += '<th>รอบ ' + r + '</th>';
+  h += '</tr></thead><tbody>';
+  GROUPS.forEach(g => {
+    h += '<tr><td class="l"><span class="gcell">' + tok(g) + 'กลุ่ม ' + g + '</span></td>';
+    for (let r = 1; r <= ROUNDS; r++){
+      const s = sOf(g, r);
+      h += '<td><div class="cellp" ' + pstyle(s) + '><img src="' + P(s).img + '" alt=""><div><b>ฐาน ' + (s+1) + '</b><i>' + P(s).name + '</i></div></div></td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  h += '<div class="h2">ตารางประจำฐาน (กลุ่มที่เข้าแต่ละรอบ)</div><div class="panel tscroll"><table><thead><tr><th class="l">ฐาน</th>';
+  for (let r = 1; r <= ROUNDS; r++) h += '<th>รอบ ' + r + '</th>';
+  h += '</tr></thead><tbody>';
+  PLACES_().forEach((p, s) => {
+    h += '<tr><td class="l"><b style="color:' + p.color + '">ฐาน ' + (s+1) + '</b> ' + p.name + '</td>';
+    for (let r = 0; r < ROUNDS; r++){ const pr = SCHEDULE[r][s]; h += '<td class="pairs">' + pr[0] + ' · ' + pr[1] + '</td>'; }
+    h += '</tr>';
+  });
+  h += '</tbody></table><div class="note">แต่ละฐานมี 2 กลุ่มต่อรอบ และไม่มีคู่กลุ่มไหนอยู่ฐานเดียวกันซ้ำ 2 ครั้ง</div></div>';
+  return h;
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  renderChrome();
+  if (!photoCheck[st.lv]){
+    document.getElementById('main').innerHTML = '<div class="loading">🧭 กำลังโหลดภาพฐาน…</div>';
+    findPhotos(st.lv).then(render); return;
+  }
+  renderChrome();
+  const v = { group: viewGroup, station: viewStation, move: viewMove, table: viewTable }[st.view];
+  document.getElementById('main').innerHTML = v();
+  writeHash();
+  const other = st.lv === 'lower' ? 'upper' : 'lower';
+  if (!photoCheck[other]) setTimeout(() => findPhotos(other), 1500);   // โหลดรูปอีกระดับชั้นไว้ล่วงหน้า
+}
+function setRound(r){ r = Math.max(1, Math.min(ROUNDS, r)); if (r !== st.r){ st.r = r; render(); } }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-level],[data-view],[data-round],[data-step],[data-group],[data-station],[data-print]');
+  if (!t) return;
+  if (t.dataset.level){ st.lv = t.dataset.level; render(); }
+  else if (t.dataset.view){ st.view = t.dataset.view; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.round) setRound(+t.dataset.round);
+  else if (t.dataset.step) setRound(st.r + +t.dataset.step);
+  else if (t.dataset.group){ st.g = +t.dataset.group; render(); }
+  else if (t.dataset.station){ st.s = +t.dataset.station; render(); }
+  else if (t.dataset.print) window.print();
+});
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (['ArrowRight','PageDown'].includes(e.key)){ e.preventDefault(); setRound(st.r + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); setRound(st.r - 1); }
+});
+render();
+</script>
+</body>
+</html>
