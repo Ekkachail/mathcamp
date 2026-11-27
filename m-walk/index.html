@@ -131,7 +131,7 @@ button{font-family:inherit;color:inherit}
 .stabs{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
 .sbtn{display:flex;flex-direction:row;align-items:center;gap:.45rem;padding:.3rem;border-radius:12px;border:2px solid transparent;background:var(--card2);cursor:pointer;text-align:left;transition:all .15s}
 .sbtn img{width:46px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;flex-shrink:0}
-.sbtn span{font-family:var(--head);font-size:.78rem;line-height:1.2;padding:0 .2rem .1rem}
+.sbtn span{font-family:var(--head);font-size:.74rem;line-height:1.2;padding:0 .2rem .1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sbtn.on{border-color:var(--pc);background:#fff7e3;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
 .here{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
 .hcard{padding:.75rem;display:flex;flex-direction:column;gap:.55rem;border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.3),var(--shadow)}
@@ -140,6 +140,8 @@ button{font-family:inherit;color:inherit}
 .hwho .gname{font-family:var(--head);font-size:1.05rem;line-height:1.1}
 .hcard .lead{font-size:.8rem;font-weight:700;color:var(--teal)}
 .hcard .pn{font-family:var(--head);font-weight:600;font-size:1.75rem;line-height:1.1;color:var(--pc)}
+.hcard .pn.long{font-size:1.3rem}
+.qtitle .pname.long{font-size:.75em}
 .hcard .pn small{font-family:'Sarabun';font-weight:600;font-size:.9rem;color:var(--ink2)}
 .hcard .pic{aspect-ratio:4/3;width:min(100%,max(260px,calc((100vh - 410px) * 4 / 3)));width:min(100%,max(260px,calc((100dvh - 410px) * 4 / 3)));margin-inline:auto;border-width:5px}
 .hcard .pic .ribbon{font-size:1.05rem;padding:.3rem .9rem}
@@ -269,8 +271,8 @@ td.l,th.l{text-align:left;padding-left:.9rem;white-space:nowrap}
            ถ้าไม่มีรูปถ่าย จะใช้ภาพวาด stationN.svg แทนอัตโนมัติ
    ===================================================================== */
 const DEFAULT_NAMES = {
-  lower: ['ป่ามหัศจรรย์','ภูเขาไฟมังกร','ถ้ำคริสตัล','ทะเลสาบเงา','ปราสาทโบราณ','เกาะมหาสมบัติ'],
-  upper: ['ดาวอังคาร','สถานีอวกาศ','หลุมดำเนบิวลา','ฐานบนดวงจันทร์','วงแหวนดาวเสาร์','ดาวน้ำแข็ง'],
+  lower: ['รู้ไหมใครโสด','หัวท้ายวายป่วง','King of Powers : ราชันย์หอคอยเลขยกกำลัง','ปริศนาท่าทาง (Math Charades)','รวมร่าง พิชิตเป้าหมาย','ระเบิดเวลา 24'],
+  upper: ['เซตนี้มีเบียด','มหัศจรรย์ตัวเลขและรูปทรง','นักสืบจับจริงเท็จ','บันไดตรีโกณ','ถอดรหัส พิกัดภาพ','เลขซ่อนแอบ'],
 };
 const PLACE_COLORS = {
   lower: ['#2f7a45','#c2451e','#6b3fa0','#1d6a99','#8a3550','#a8730f'],
@@ -374,6 +376,7 @@ function pic(s, ribbon){
   return '<div class="pic" style="--pc:' + P(s).color + '"><img src="' + P(s).img + '" alt="' + P(s).name + '">'
     + (ribbon ? '<span class="ribbon">ฐาน ' + (s+1) + '</span>' : '') + '</div>';
 }
+const isLong = s => P(s).name.length > 22;
 const pstyle = s => 'style="--pc:' + P(s).color + '"';
 
 /* ---------- header controls ---------- */
@@ -401,7 +404,7 @@ function viewGroup(){
   if (r < ROUNDS){
     const n = sOf(g, r + 1);
     h += '<div class="panel qcard next nextbig"><div class="qhead">' + tok(g) + '<div><div class="kicker">👣 กลุ่ม ' + g + ' · จบรอบ ' + r + ' แล้วไปต่อที่</div>'
-      + '<div class="qtitle"><span class="pname" ' + pstyle(n) + '>' + P(n).name + '</span><small>ฐาน ' + (n+1) + ' · รอบที่ ' + (r+1) + '</small></div></div></div>'
+      + '<div class="qtitle"><span class="pname' + (isLong(n) ? ' long' : '') + '" ' + pstyle(n) + '>' + P(n).name + '</span><small>ฐาน ' + (n+1) + ' · รอบที่ ' + (r+1) + '</small></div></div></div>'
       + pic(n, true) + '</div>';
   } else {
     h += '<div class="panel next nextbig"><div class="finish"><div class="big">🏆</div><div class="t">ฐานสุดท้ายแล้ว!</div>'
@@ -426,7 +429,7 @@ function viewGroup(){
 function viewStation(){
   const s = st.s - 1, r = st.r, pair = SCHEDULE[r - 1][s];
   let h = '<div class="stabs">';
-  PLACES_().forEach((p, i) => h += '<button class="sbtn' + (i === s ? ' on' : '') + '" data-station="' + (i+1) + '" ' + pstyle(i) + '><img src="' + p.img + '" alt=""><span>ฐาน ' + (i+1) + '<br>' + p.name + '</span></button>');
+  PLACES_().forEach((p, i) => h += '<button class="sbtn' + (i === s ? ' on' : '') + '" data-station="' + (i+1) + '" ' + pstyle(i) + '><img src="' + p.img + '" alt=""><span title="' + p.name + '"><b>ฐาน ' + (i+1) + '</b> ' + p.name + '</span></button>');
   h += '</div>';
 
   h += '<div class="panel nowcard herebar" ' + pstyle(s) + '><img src="' + P(s).img + '" alt=""><div><div class="kicker">📍 ฐานนี้ · รอบที่ ' + r + ' <span class="lvtag">' + LV().label + '</span></div>'
@@ -438,7 +441,7 @@ function viewStation(){
     if (r < ROUNDS){
       const n = sOf(g, r + 1);
       h += '<div class="hwho">' + tok(g) + '<div><div class="gname" style="color:' + col(g) + '">กลุ่ม ' + g + ' <span class="lead">👣 ไปต่อรอบ ' + (r+1) + ' ที่</span></div>'
-        + '<div class="pn" ' + pstyle(n) + '>' + P(n).name + ' <small>ฐาน ' + (n+1) + '</small></div></div></div>' + pic(n, true);
+        + '<div class="pn' + (isLong(n) ? ' long' : '') + '" ' + pstyle(n) + '>' + P(n).name + ' <small>ฐาน ' + (n+1) + '</small></div></div></div>' + pic(n, true);
     } else {
       h += '<div class="hwho">' + tok(g) + '<div class="gname" style="color:' + col(g) + '">กลุ่ม ' + g + '</div></div><div class="finish"><div class="big">🏆</div><div class="t">ภารกิจครบทุกฐาน!</div><div>กลับ' + START_PLACE + '</div></div>';
     }
