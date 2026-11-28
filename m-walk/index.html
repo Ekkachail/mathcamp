@@ -78,6 +78,8 @@ button{font-family:inherit;color:inherit}
 
 .pic{position:relative;border-radius:12px;overflow:hidden;background:var(--paper2);aspect-ratio:4/3;border:3px solid #fff;box-shadow:0 3px 10px rgba(59,42,26,.25)}
 .pic img{width:100%;height:100%;object-fit:cover;object-position:center}
+.pic.portrait::before{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover;filter:blur(18px) brightness(.75)}
+.pic.portrait img{position:relative;object-fit:contain}
 .loading{padding:4rem 1rem;text-align:center;font-family:var(--head);color:var(--ink2);font-size:1.1rem}
 .pic .ribbon{position:absolute;left:10px;top:10px;background:var(--pc);color:#fff;font-family:var(--head);font-size:.8rem;padding:.15rem .65rem;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .pname{font-family:var(--head);font-weight:600;color:var(--pc)}
@@ -294,14 +296,15 @@ const LEVELS = {
 };
 /* หารูปถ่ายที่อัปโหลดไว้ (ลองนามสกุลทีละแบบ) — เจอแล้วใช้แทนภาพวาด */
 function probe(url){
-  return new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = url; });
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
 }
 const photoCheck = {};
 function findPhotos(lv){
   if (!photoCheck[lv]) photoCheck[lv] = Promise.all(LEVELS[lv].places.map(async (p, i) => {
     for (const ext of PHOTO_EXTS){
       const url = 'assets/places/' + lv + '/station' + (i+1) + '.' + ext;
-      if (await probe(url)){ p.img = url; p.photo = true; return; }
+      const im = await probe(url);
+      if (im){ p.img = url; p.photo = true; p.portrait = im.naturalHeight > im.naturalWidth; return; }
     }
   }));
   return photoCheck[lv];
@@ -373,7 +376,9 @@ function tok(g, size){
   return '<span class="tok" style="--tc:' + col(g) + (size ? ';--s:' + size + 'px' : '') + '"><img src="' + icon(g) + '" alt="กลุ่ม ' + g + '" onerror="this.style.visibility=\'hidden\'"><b>' + g + '</b></span>';
 }
 function pic(s, ribbon){
-  return '<div class="pic" style="--pc:' + P(s).color + '"><img src="' + P(s).img + '" alt="' + P(s).name + '">'
+  /* รูปแนวตั้ง: โชว์เต็มรูปไม่ตัด (contain) + ฉากหลังเป็นรูปเดียวกันเบลอ ๆ เติมขอบซ้ายขวา */
+  const pt = P(s).portrait;
+  return '<div class="pic' + (pt ? ' portrait' : '') + '" style="--pc:' + P(s).color + (pt ? ';--bg:url(\'' + P(s).img + '\')' : '') + '"><img src="' + P(s).img + '" alt="' + P(s).name + '">'
     + (ribbon ? '<span class="ribbon">ฐาน ' + (s+1) + '</span>' : '') + '</div>';
 }
 const isLong = s => P(s).name.length > 22;
